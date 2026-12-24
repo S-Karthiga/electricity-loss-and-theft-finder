@@ -55,3 +55,40 @@ fetch('inspection_list.csv')
   .catch(() => el('info').textContent = 'inspection_list.csv not found');
 ['i','v','d','q'].forEach(id => el(id).oninput = draw);
 </script>
+<p style="max-width:1000px;margin:auto;padding:20px">
+  Upload own readings (meter,day,units): <input type="file" id="own" accept=".csv" style="width:auto">
+  <span id="msg"></span>
+</p>
+<script>
+document.getElementById('own').onchange = async e => {
+  const lines = (await e.target.files[0].text()).trim().split(/\r?\n/);
+  const head = lines.shift().toLowerCase().split(',').map(h => h.trim());
+  const [m, d, u] = ['meter', 'day', 'units'].map(n => head.indexOf(n));
+  const msg = document.getElementById('msg');
+  if (m < 0 || d < 0 || u < 0) { msg.textContent = 'Columns needed: meter, day, units'; return; }
+
+  const data = lines.map(l => l.split(',')).filter(c => c[u] && c[u].trim() !== '');
+  const mid = Math.max(...data.map(c => +c[d])) / 2;
+  const meters = {};
+  data.forEach(c => {
+    const id = c[m].replace(/[<>&"]/g, '');
+    meters[id] ??= [[], []];
+    meters[id][+c[d] <= mid ? 0 : 1].push(+c[u]);
+  });
+
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const list = Object.entries(meters)
+    .filter(([, [a, b]]) => a.length && b.length && avg(a) >= 1)
+    .map(([id, [a, b]]) => ({ id, change: avg(b) / avg(a) }));
+  const sorted = list.map(x => x.change).sort((a, b) => a - b);
+  const typical = sorted[Math.floor(sorted.length / 2)] || 1;
+
+  rows = list.map(x => [x.id,
+      Math.max(0, 100 * (1 - x.change / typical)).toFixed(1),
+      `Usage changed ${Math.round((x.change - 1) * 100)}%`])
+    .sort((a, b) => b[1] - a[1]);
+  document.querySelector('.cards').style.display = 'none';
+  msg.textContent = 'Showing your data';
+  draw();
+};
+</script>
