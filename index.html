@@ -1,145 +1,162 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Electricity Loss and Theft Finder</title>
 <style>
-body{margin:0;font-family:'Segoe UI',sans-serif;background:#071426;color:#f4f8ff}
-header{padding:40px 20px;background:linear-gradient(120deg,#0c2448,#1d5a85);border-bottom:5px solid #ffc13d}
-header div,main{max-width:1000px;margin:auto}
-main{padding:20px}
-h1{margin:0;font-size:2.2rem}
-.cards{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:20px}
-.card{flex:1;min-width:180px;background:#10294d;border-radius:16px;padding:20px;box-shadow:0 0 24px #ffc13d22}
-.card b{display:block;font-size:2.6rem;color:#ffc13d}
-input{width:80px;padding:10px;margin:0 14px 10px 4px;border-radius:8px;border:0}
-#q{width:200px}
-.scroll{overflow-x:auto;background:#10294d;border-radius:16px}
-table{width:100%;border-collapse:collapse}
-th{background:#ffc13d;color:#071426}
-th,td{padding:12px;text-align:left;border-bottom:1px solid #2b4d7a}
-tr:hover td{background:#1a3b66}
-.bar{display:inline-block;width:90px;height:8px;background:#071426;border-radius:4px;margin-right:8px}
-.bar i{display:block;height:8px;border-radius:4px;background:#ff5d6c}
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap');
+body{margin:0;font-family:Outfit,sans-serif;color:#eef6ff;background:radial-gradient(circle at 80% 0,#2b1d6b,transparent 45%),radial-gradient(circle at 0 30%,#06485a,transparent 40%),#080b1f;min-height:100vh}
+.wrap{max-width:1100px;margin:auto;padding:24px}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:20px 0 8px}h1 span{color:#ffd23f;text-shadow:0 0 28px #ffd23f88}
+.wire{height:4px;margin:20px 0;background:repeating-linear-gradient(90deg,#ffd23f 0 30px,transparent 30px 60px);animation:flow 1s linear infinite}
+@keyframes flow{to{background-position:60px 0}}
+.stats,.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.glass{background:#ffffff10;border:1px solid #ffffff22;border-radius:22px;padding:18px;backdrop-filter:blur(8px)}
+.digits{font:2.2rem 'Share Tech Mono',monospace;color:#ffd23f;background:#000a;border-radius:10px;padding:4px 12px;display:inline-block}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+button,input,select,label.up{font:600 .95rem Outfit;border-radius:99px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;padding:10px 16px}
+button,label.up{cursor:pointer}button.on{background:#ffd23f;color:#111}option{color:#111}
+input[type=number]{width:70px}
+.card{cursor:pointer;text-align:center;transition:.2s;--c:#4cc9f0}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 34px #0008}
+.dial{width:110px;height:110px;margin:auto;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#ffffff1c 0);display:grid;place-items:center}
+.dial b{width:84px;height:84px;border-radius:50%;background:#10132c;display:grid;place-items:center;font:1.5rem 'Share Tech Mono',monospace}
+.id{font-family:'Share Tech Mono',monospace;margin:12px 0 6px}
+.tag{display:inline-block;border-radius:99px;padding:4px 12px;background:var(--c);color:#08101f;font-weight:600;font-size:.82rem}
+dialog{border:1px solid #ffffff33;border-radius:24px;background:#141838;color:#fff;max-width:420px;width:88%;padding:26px}
+dialog::backdrop{background:#000b}dialog button{margin:4px}
+@media(prefers-reduced-motion:reduce){.wire{animation:none}.card{transition:none}}
+
+@keyframes blink{50%{filter:brightness(1.7) drop-shadow(0 0 8px var(--c))}}
+body{background:#12301f}
+.glass{background:#0b1f16;border-color:#ffffff22}
+.street{margin:0 0 18px;padding:16px 16px 0;background:#1d4a30;border-radius:18px}
+.street h3{margin:0 0 12px}
+.homes{display:flex;flex-wrap:wrap;gap:14px 10px;padding-bottom:14px}
+.street:after{content:"";display:block;margin:0 -16px;height:26px;border-radius:0 0 18px 18px;background:#333a44 repeating-linear-gradient(90deg,#ffd23f 0 22px,transparent 22px 44px) center/100% 4px no-repeat}
+.card{width:64px;height:62px;border:0;border-radius:0;padding:22px 0 0;background:var(--c);color:#08101f;clip-path:polygon(50% 0,100% 36%,90% 36%,90% 100%,10% 100%,10% 36%,0 36%);font:600 .85rem 'Share Tech Mono',monospace}
+.card:hover,.card:focus-visible{filter:brightness(1.3)}
+.theft{animation:blink 1s infinite}
+.done{opacity:.55;animation:none}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin:0 6px 0 16px;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.theft{animation:none}}
 </style>
-<header><div><h1>&#9889; Electricity Loss and Theft Finder</h1>Inspect the right meters first</div></header>
-<main>
-<div class="cards">
-<div class="card"><b>204/400</b>theft cases in top 400</div>
-<div class="card"><b>51%</b>hit rate</div>
-<div class="card"><b>8.5%</b>random inspection</div>
+</head>
+<body>
+<div class="wrap">
+<h1>Electricity Loss<br>and <span>Theft Finder</span></h1>
+<div>Know which meter to visit, why, and what to do there.</div>
+<div class="wire"></div>
+<div class="stats">
+  <div class="glass"><div class="digits" id="shown">0</div><p>Meters in today’s plan</p></div>
+  <div class="glass"><div class="digits" id="money">0</div><p>Possible loss per month (estimate)</p></div>
+  <div class="glass"><div class="digits" id="rateHit">0%</div><p id="visited">Field hit rate</p></div>
+  <div class="glass" id="test"><div class="digits">204/400</div><p>Model test: theft cases in top 400</p></div>
 </div>
-Inspectors<input id="i" type="number" value="5" min="1">
-Visits per day<input id="v" type="number" value="4" min="1">
-Days<input id="d" type="number" value="20" min="1">
-<input id="q" placeholder="Search meter ID">
-<p id="info">Loading...</p>
-<div class="scroll"><table>
-<thead><tr><th>Rank</th><th>Meter</th><th>Risk score</th><th>Reason</th></tr></thead>
-<tbody id="t"></tbody></table></div>
-<p>SGCC public data from China. A flag is not proof of theft.</p>
-</main>
+<div class="bar">
+  <label>Inspectors <input type="number" id="i" value="5" min="1"></label>
+  <label>Visits/day <input type="number" id="v" value="4" min="1"></label>
+  <label>Days <input type="number" id="d" value="20" min="1"></label>
+  <label>Tariff &#8377; <input type="number" id="t" value="7" min="0"></label>
+  <input id="q" placeholder="Search meter ID">
+  <label class="up">Upload readings<input type="file" id="f" accept=".csv" hidden></label>
+</div>
+<div class="bar" id="chips"></div>
+<p id="msg">Loading...</p>
+<p class="key"><i style="background:#ff5d7a"></i>Inspect for theft (blinking)<i style="background:#ffb23f"></i>Check meter and data<i style="background:#4cc9f0"></i>Verify pattern</p>
+<p>Each street is one day’s visit list. The map is a layout, not real house locations.</p>
+<div id="grid"></div>
+<p><button id="more">Show more days</button></p>
+<p>A flag is not proof of theft. Loss is an estimate from the usage drop, not a billing amount.<br><span id="src">SGCC public data from China.</span></p>
+</div>
+<dialog id="box"></dialog>
 <script>
-let rows = [];
-const el = id => document.getElementById(id);
-function draw(){
-  const size = (+el('i').value || 1) * (+el('v').value || 1) * (+el('d').value || 1);
-  const q = el('q').value.toUpperCase();
-  const list = rows.slice(0, size).map((r, n) => [n + 1, ...r]).filter(r => r[1].toUpperCase().includes(q));
-  el('info').textContent = 'Showing ' + list.length + ' meters';
-  el('t').innerHTML = list.map(r =>
-    `<tr><td>${r[0]}</td><td>${r[1].slice(0, 12)}</td><td><span class="bar"><i style="width:${+r[2]}%"></i></span>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
-}
-fetch('inspection_list.csv')
-  .then(res => { if (!res.ok) throw new Error(); return res.text(); })
-  .then(text => { rows = text.trim().split(/\r?\n/).slice(1).map(l => l.split(',')); draw(); })
-  .catch(() => el('info').textContent = 'inspection_list.csv not found');
-['i','v','d','q'].forEach(id => el(id).oninput = draw);
-</script>
-<p style="max-width:1000px;margin:auto;padding:20px">
-  Upload own readings (meter,day,units): <input type="file" id="own" accept=".csv" style="width:auto">
-  <span id="msg"></span>
-</p>
-<script>
-document.getElementById('own').onchange = async e => {
-  const lines = (await e.target.files[0].text()).trim().split(/\r?\n/);
-  const head = lines.shift().toLowerCase().split(',').map(h => h.trim());
-  const [m, d, u] = ['meter', 'day', 'units'].map(n => head.indexOf(n));
-  const msg = document.getElementById('msg');
-  if (m < 0 || d < 0 || u < 0) { msg.textContent = 'Columns needed: meter, day, units'; return; }
-
-  const data = lines.map(l => l.split(',')).filter(c => c[u] && c[u].trim() !== '');
-  const mid = Math.max(...data.map(c => +c[d])) / 2;
-  const meters = {};
-  data.forEach(c => {
-    const id = c[m].replace(/[<>&"]/g, '');
-    meters[id] ??= [[], []];
-    meters[id][+c[d] <= mid ? 0 : 1].push(+c[u]);
-  });
-
-  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
-  const list = Object.entries(meters)
-    .filter(([, [a, b]]) => a.length && b.length && avg(a) >= 1)
-    .map(([id, [a, b]]) => ({ id, change: avg(b) / avg(a) }));
-  const sorted = list.map(x => x.change).sort((a, b) => a - b);
-  const typical = sorted[Math.floor(sorted.length / 2)] || 1;
-
-  rows = list.map(x => [x.id,
-      Math.max(0, 100 * (1 - x.change / typical)).toFixed(1),
-      `Usage changed ${Math.round((x.change - 1) * 100)}%`])
-    .sort((a, b) => b[1] - a[1]);
-  document.querySelector('.cards').style.display = 'none';
-  msg.textContent = 'Showing your data';
-  draw();
-};
-</script>
-<style>
-#plan{max-width:1000px;margin:auto;padding:20px}
-#plan select,#plan input{padding:6px;border-radius:6px;border:0}
-#plan td{padding:8px}
-</style>
-<section id="plan">
-<h2>Field Action Planner</h2>
-<p>Tariff per unit (&#8377;) <input id="rate" type="number" value="7">
-<select id="kind"><option value="">All actions</option><option>Inspect for theft</option><option>Check meter and data</option><option>Verify pattern</option></select></p>
-<h3 id="stats"></h3>
-<div class="scroll"><table>
-<thead><tr><th>Meter</th><th>Action</th><th>Possible loss per month</th><th>Inspection result</th></tr></thead>
-<tbody id="pt"></tbody></table></div>
-<p>Loss is an estimate from the usage drop, not a billing amount.</p>
-</section>
-<script>
-let found = {};
+const $ = id => document.getElementById(id);
+const kinds = {'Inspect for theft':'#ff5d7a','Check meter and data':'#ffb23f','Verify pattern':'#4cc9f0'};
+let rows = [], filter = 'All', limit = 5, found = {};
 try { found = JSON.parse(localStorage.getItem('results')) || {}; } catch (e) {}
+const clean = s => String(s).replace(/[<>&"]/g, '');
 
 function advise(reason){
   const gap = reason.match(/(\d+) of (\d+) days missing/);
   const use = reason.match(/from ([\d.]+) to ([\d.]+)/);
-  if (/No readings|Almost no use/.test(reason) || (gap && gap[1] / gap[2] > 0.33))
-    return ['Check meter and data', 0];
+  if (/No readings|Almost no use/.test(reason) || (gap && gap[1] / gap[2] > 0.33)) return ['Check meter and data', 0];
   if (use && +use[2] < 0.7 * +use[1]) return ['Inspect for theft', (use[1] - use[2]) * 30];
   return ['Verify pattern', 0];
 }
+const make = (id, score, reason) => { const [kind, units] = advise(reason); return {id: clean(id), score: +score, reason: clean(reason), kind, units}; };
+const money = u => '\u20B9' + Math.round(u * $('t').value).toLocaleString('en-IN');
 
-function plan(){
-  const size = el('i').value * el('v').value * el('d').value;
-  const list = rows.slice(0, size).map(r => [r[0], ...advise(r[2])])
-    .filter(r => !el('kind').value || r[1] === el('kind').value)
-    .sort((a, b) => b[2] - a[2]);
-  el('pt').innerHTML = list.map(r => `<tr><td>${r[0].slice(0, 12)}</td><td>${r[1]}</td>
-    <td>${r[2] ? '&#8377;' + Math.round(r[2] * el('rate').value).toLocaleString('en-IN') : '-'}</td>
-    <td><select data-id="${r[0]}">${['Not visited','Theft','Meter fault','Vacant','OK']
-      .map(o => `<option ${found[r[0]] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td></tr>`).join('');
-  const done = Object.values(found).filter(v => v !== 'Not visited');
+function draw(){
+  const plan = rows.slice(0, $('i').value * $('v').value * $('d').value);
+  const list = plan.filter(m => (filter === 'All' || m.kind === filter) && m.id.toUpperCase().includes($('q').value.toUpperCase()));
+  $('shown').textContent = plan.length;
+  $('money').textContent = money(plan.reduce((s, m) => s + m.units, 0));
+  const done = plan.map(m => found[m.id]).filter(Boolean);
   const theft = done.filter(v => v === 'Theft').length;
-  el('stats').textContent = `Visited: ${done.length} | Theft found: ${theft} | Field hit rate: ${done.length ? Math.round(theft / done.length * 100) : 0}%`;
+  $('rateHit').textContent = (done.length ? Math.round(theft / done.length * 100) : 0) + '%';
+  $('visited').textContent = `Field hit rate (${done.length} visited)`;
+  $('chips').innerHTML = ['All', ...Object.keys(kinds)].map(k =>
+    `<button class="${k === filter ? 'on' : ''}" data-k="${k}">${k} (${k === 'All' ? plan.length : plan.filter(m => m.kind === k).length})</button>`).join('');
+  const perDay = Math.max(1, $('i').value * $('v').value);
+  let html = '', days = 0, total = 0;
+  for (let start = 0; start < plan.length; start += perDay) {
+    const homes = plan.slice(start, start + perDay).map((m, n) => ({m, rank: start + n + 1})).filter(x => list.includes(x.m));
+    if (!homes.length) continue;
+    total++;
+    if (days >= limit) continue;
+    days++;
+    html += `<div class="street"><h3>Day ${start / perDay + 1} route</h3><div class="homes">${homes.map(({m, rank}) =>
+      `<button class="card ${m.kind === 'Inspect for theft' ? 'theft' : ''} ${found[m.id] ? 'done' : ''}" data-id="${m.id}" style="--c:${kinds[m.kind]}" title="${m.id.slice(0, 12)}" aria-label="Rank ${rank}, ${m.kind}">${found[m.id] ? '✓' : rank}</button>`).join('')}</div></div>`;
+  }
+  $('grid').innerHTML = html;
+  $('more').hidden = total <= days;
+  $('msg').textContent = list.length ? 'Tap a house to see the reason and record the result.' : 'No meters to show.';
 }
 
-el('pt').onchange = e => {
-  found[e.target.dataset.id] = e.target.value;
-  try { localStorage.setItem('results', JSON.stringify(found)); } catch (err) {}
-  plan();
+function open_(id){
+  const m = rows.find(x => x.id === id);
+  $('box').innerHTML = `<h2 class="id">${m.id.slice(0, 12)}</h2><p><span class="tag" style="--c:${kinds[m.kind]}">${m.kind}</span></p>
+    <p>${m.reason}</p><p>Risk score: ${m.score}${m.units ? '<br>Possible loss per month: ' + money(m.units) : ''}</p>
+    <p>Inspection result:</p>${['Theft','Meter fault','Vacant','OK'].map(r => `<button data-r="${r}" class="${found[m.id] === r ? 'on' : ''}">${r}</button>`).join('')}
+    <p><button data-r="close">Close</button></p>`;
+  $('box').onclick = e => {
+    const r = e.target.dataset.r;
+    if (!r) return;
+    if (r !== 'close') { found[m.id] = r; try { localStorage.setItem('results', JSON.stringify(found)); } catch (err) {} draw(); }
+    $('box').close();
+  };
+  $('box').showModal();
+}
+
+$('grid').onclick = e => { const c = e.target.closest('.card'); if (c) open_(c.dataset.id); };
+$('chips').onclick = e => { if (e.target.dataset.k) { filter = e.target.dataset.k; limit = 5; draw(); } };
+$('more').onclick = () => { limit += 5; draw(); };
+['i','v','d','t','q'].forEach(id => $(id).oninput = draw);
+
+$('f').onchange = async e => {
+  const lines = (await e.target.files[0].text()).trim().split(/\r?\n/);
+  const head = lines.shift().toLowerCase().split(',').map(h => h.trim());
+  const [m, d, u] = ['meter','day','units'].map(n => head.indexOf(n));
+  if (m < 0 || d < 0 || u < 0) { $('msg').textContent = 'Columns needed: meter, day, units'; return; }
+  const data = lines.map(l => l.split(',')).filter(c => c[u] && c[u].trim());
+  const mid = Math.max(...data.map(c => +c[d])) / 2, meters = {};
+  data.forEach(c => (meters[c[m]] ??= [[], []])[+c[d] <= mid ? 0 : 1].push(+c[u]));
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const list = Object.entries(meters).filter(([, [a, b]]) => a.length && b.length && avg(a) >= 1)
+    .map(([id, [a, b]]) => ({id, a: avg(a), b: avg(b)}));
+  const sorted = list.map(x => x.b / x.a).sort((x, y) => x - y);
+  const typical = sorted[Math.floor(sorted.length / 2)] || 1;
+  rows = list.map(x => make(x.id, Math.max(0, 100 * (1 - x.b / x.a / typical)).toFixed(1),
+    `Daily use went from ${x.a.toFixed(1)} to ${x.b.toFixed(1)} units`)).sort((a, b) => b.score - a.score);
+  $('test').hidden = true; $('src').textContent = 'Showing your uploaded data.'; filter = 'All'; draw();
 };
-el('rate').oninput = el('kind').onchange = plan;
-new MutationObserver(plan).observe(el('t'), {childList: true});
-plan();
+
+fetch('inspection_list.csv')
+  .then(r => { if (!r.ok) throw 0; return r.text(); })
+  .then(t => { rows = t.trim().split(/\r?\n/).slice(1).map(l => make(...l.split(','))); draw(); })
+  .catch(() => $('msg').textContent = 'inspection_list.csv not found');
 </script>
+</body>
+</html>
