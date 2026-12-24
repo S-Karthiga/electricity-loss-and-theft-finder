@@ -92,3 +92,54 @@ document.getElementById('own').onchange = async e => {
   draw();
 };
 </script>
+<style>
+#plan{max-width:1000px;margin:auto;padding:20px}
+#plan select,#plan input{padding:6px;border-radius:6px;border:0}
+#plan td{padding:8px}
+</style>
+<section id="plan">
+<h2>Field Action Planner</h2>
+<p>Tariff per unit (&#8377;) <input id="rate" type="number" value="7">
+<select id="kind"><option value="">All actions</option><option>Inspect for theft</option><option>Check meter and data</option><option>Verify pattern</option></select></p>
+<h3 id="stats"></h3>
+<div class="scroll"><table>
+<thead><tr><th>Meter</th><th>Action</th><th>Possible loss per month</th><th>Inspection result</th></tr></thead>
+<tbody id="pt"></tbody></table></div>
+<p>Loss is an estimate from the usage drop, not a billing amount.</p>
+</section>
+<script>
+let found = {};
+try { found = JSON.parse(localStorage.getItem('results')) || {}; } catch (e) {}
+
+function advise(reason){
+  const gap = reason.match(/(\d+) of (\d+) days missing/);
+  const use = reason.match(/from ([\d.]+) to ([\d.]+)/);
+  if (/No readings|Almost no use/.test(reason) || (gap && gap[1] / gap[2] > 0.33))
+    return ['Check meter and data', 0];
+  if (use && +use[2] < 0.7 * +use[1]) return ['Inspect for theft', (use[1] - use[2]) * 30];
+  return ['Verify pattern', 0];
+}
+
+function plan(){
+  const size = el('i').value * el('v').value * el('d').value;
+  const list = rows.slice(0, size).map(r => [r[0], ...advise(r[2])])
+    .filter(r => !el('kind').value || r[1] === el('kind').value)
+    .sort((a, b) => b[2] - a[2]);
+  el('pt').innerHTML = list.map(r => `<tr><td>${r[0].slice(0, 12)}</td><td>${r[1]}</td>
+    <td>${r[2] ? '&#8377;' + Math.round(r[2] * el('rate').value).toLocaleString('en-IN') : '-'}</td>
+    <td><select data-id="${r[0]}">${['Not visited','Theft','Meter fault','Vacant','OK']
+      .map(o => `<option ${found[r[0]] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></td></tr>`).join('');
+  const done = Object.values(found).filter(v => v !== 'Not visited');
+  const theft = done.filter(v => v === 'Theft').length;
+  el('stats').textContent = `Visited: ${done.length} | Theft found: ${theft} | Field hit rate: ${done.length ? Math.round(theft / done.length * 100) : 0}%`;
+}
+
+el('pt').onchange = e => {
+  found[e.target.dataset.id] = e.target.value;
+  try { localStorage.setItem('results', JSON.stringify(found)); } catch (err) {}
+  plan();
+};
+el('rate').oninput = el('kind').onchange = plan;
+new MutationObserver(plan).observe(el('t'), {childList: true});
+plan();
+</script>
